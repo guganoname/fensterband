@@ -1,0 +1,31 @@
+{
+ "name": "Mais zum Mond",
+ "short_name": "Zum Mond",
+ "description": "Ein Tap, eine Kettenreaktion: Stapel dein Popcorn bis zum Mond.",
+ "lang": "de",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#DE3A2C",
+ "theme_color": "#DE3A2C",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
