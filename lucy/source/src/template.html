@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lucy</title>
+<meta name="claude:search" content="Ein gemaltes Handyspiel um die Border-Collie-Hündin Lucy, eine Mischung aus Haustier-Pflege und Erkundung. Zuhause streichelt, füttert, bürstet und badet man sie, draußen läuft man mit ihr durch Kiez, Park, Wald, See und Hof und entdeckt 30 Minispiele. Pinselstrich-Look: Bleistift heißt noch offen, Farbe heißt geschafft.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Lucy"><meta name="theme-color" content="#27407f">
+/*ICON*/
+<style>
+@font-face{font-family:Kavoon;src:url(/*KAVOON*/) format("woff2")}
+@font-face{font-family:Shantell;font-weight:600;src:url(/*SHANTELL*/) format("woff2")}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:#27407f;color:#24222b;color-scheme:only light;font:600 17px/1.32 Shantell,"Comic Sans MS",cursive;overscroll-behavior:none;position:fixed;width:100%;touch-action:none}
+#app{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:560px;overflow:hidden;background:#27407f}
+canvas#c{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none;outline:none}
+#ui,#fly,#modal{position:absolute;top:0;bottom:0;left:0;right:0;pointer-events:none}
+#ui>*,#modal>*{pointer-events:auto}
+.t{pointer-events:none!important}
+button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #7c4bc4;outline-offset:2px}
+.ico{display:block;pointer-events:none}
+.ply{background-size:380px;background-color:#e6d2a9}
+.kav{font-family:Kavoon,Shantell,serif;font-weight:400}
+/* Leiste oben */
+.leiste{position:absolute;top:0;left:0;right:0;padding:env(safe-area-inset-top) 8px 0;height:calc(60px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}
+.leiste:after,.brett:before{content:"";position:absolute;left:0;right:0;height:9px;background:var(--edge);background-size:256px 9px}
+.leiste:after{top:100%}.brett:before{bottom:100%}
+.need{width:48px;height:52px;display:flex;align-items:center;justify-content:center}
+.need.low canvas{animation:nod 1.1s infinite}
+@keyframes nod{0%,60%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}35%{transform:rotate(8deg)}}
+.treats{display:flex;align-items:center;font-size:23px;padding:0 4px 0 0;min-width:78px;justify-content:flex-end}
+/* Brett unten */
+.brett{position:absolute;left:0;right:0;bottom:0;padding:4px 6px calc(6px + env(safe-area-inset-bottom));height:calc(78px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;justify-content:space-between}
+.nav{width:58px;height:68px;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:15px}
+.nav .ico{margin-bottom:-1px}.nav.on{color:#24222b}.nav{color:#5d5560}
+.dinge{position:absolute;left:0;right:0;bottom:calc(83px + env(safe-area-inset-bottom));height:74px;display:flex;justify-content:center;align-items:flex-end}
+.ding{position:relative;width:70px;height:72px;display:flex;align-items:flex-end;justify-content:center;touch-action:none}
+.ding:after{content:"";position:absolute;left:12px;right:12px;bottom:-3px;height:8px;border-radius:50%;background:rgba(42,31,74,.30);z-index:-1}
+.ding i{position:absolute;right:0;bottom:7px;font:400 19px/1 Kavoon;color:#24222b;text-shadow:0 0 3px #f6f1e6,0 0 3px #f6f1e6,0 0 4px #f6f1e6,0 0 5px #f6f1e6}
+.ding.leer{opacity:.92}
+.geist{position:absolute;pointer-events:none!important;z-index:5;transform:translate(-50%,-50%)}
+/* Pinselknopf */
+.swatch{position:relative;background-repeat:no-repeat;background-position:center;background-size:100% 100%;font-family:Kavoon,serif;font-weight:400;color:#fdf8ea;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .09s}
+.swatch span{position:relative;top:-1px;white-space:nowrap}.swatch.dk{color:#24222b}.swatch:active{transform:scale(.95) rotate(-1deg)}
+/* Sägereste als Träger */
+.rest{position:absolute;display:flex;align-items:center;justify-content:center;background-size:380px;background-color:#e6d2a9}
+.r1{-webkit-clip-path:polygon(3% 6%,97% 0,100% 92%,52% 97%,0 100%);clip-path:polygon(3% 6%,97% 0,100% 92%,52% 97%,0 100%)}
+.r2{-webkit-clip-path:polygon(0 3%,58% 0,100% 7%,96% 100%,5% 94%);clip-path:polygon(0 3%,58% 0,100% 7%,96% 100%,5% 94%)}
+.r3{-webkit-clip-path:polygon(4% 0,100% 5%,97% 95%,40% 100%,0 93%);clip-path:polygon(4% 0,100% 5%,97% 95%,40% 100%,0 93%)}
+.sage{left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));padding:11px 24px 12px;width:-webkit-max-content;width:max-content;max-width:88%;display:block;text-align:center;font-size:18px;animation:legen .22s ease-out}
+@keyframes legen{from{transform:translateX(-50%) rotate(-3deg) scale(1.08)}to{transform:translateX(-50%)}}
+.denk{width:62px;height:62px;transform:translate(-50%,-100%);animation:none}
+/* Tafel */
+.dim{position:absolute;top:0;bottom:0;left:0;right:0;background:rgba(39,34,78,.55)}
+.tafel{position:absolute;left:10px;right:10px;padding:20px 18px 22px;animation:tafel .26s cubic-bezier(.2,1.2,.4,1)}
+.tafel.unten{bottom:calc(14px + env(safe-area-inset-bottom))}.tafel.mitte{top:50%;transform:translateY(-50%);animation:none}
+.tafel.voll{top:calc(14px + env(safe-area-inset-top));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+@keyframes tafel{from{transform:translateY(60px) rotate(1.5deg)}to{transform:none}}
+.tafel.r1{-webkit-clip-path:polygon(9px 8px,calc(100% - 7px) 0,100% calc(100% - 13px),52% calc(100% - 3px),0 100%);clip-path:polygon(9px 8px,calc(100% - 7px) 0,100% calc(100% - 13px),52% calc(100% - 3px),0 100%)}
+.tafel.r2{-webkit-clip-path:polygon(0 5px,58% 0,100% 9px,calc(100% - 10px) 100%,12px calc(100% - 9px));clip-path:polygon(0 5px,58% 0,100% 9px,calc(100% - 10px) 100%,12px calc(100% - 9px))}
+.tafel.r3{-webkit-clip-path:polygon(11px 0,100% 7px,calc(100% - 8px) calc(100% - 8px),40% 100%,0 calc(100% - 10px));clip-path:polygon(11px 0,100% 7px,calc(100% - 8px) calc(100% - 8px),40% 100%,0 calc(100% - 10px))}
+.tafel h2{font:400 31px/1.08 Kavoon,serif;padding-right:46px}
+.zu{position:absolute;right:10px;top:12px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;z-index:2}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;touch-action:pan-y;margin:10px -8px 0;padding:0 8px}
+.fach{display:flex;justify-content:space-around;position:relative;padding-top:12px;margin-bottom:14px}
+.fach:after{content:"";position:absolute;left:-4px;right:-4px;bottom:-9px;height:9px;background:var(--edge);background-size:256px 9px}
+.fund{width:25%;display:flex;justify-content:center;height:70px;align-items:flex-end}
+.reihe{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+.klein{font-size:15px;color:#544a52}
+.wahl{display:flex;flex-direction:column;align-items:center;width:33.3%;padding:8px 2px;font-size:15px;line-height:18px;text-align:center}
+.wahl .pr{display:flex;align-items:center;font-family:Kavoon;font-weight:400;font-size:17px;height:24px}
+/* Kommandos */
+.komm{position:absolute;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;padding:0 6px}
+.komm .swatch{margin:1px 0}
+/* Spaziergang */
+.ort{left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));padding:9px 26px 11px;font:400 21px/1.1 Kavoon,serif;white-space:nowrap}
+.eck{width:62px;height:62px}
+.lo{left:10px;top:calc(10px + env(safe-area-inset-top))}.ro{right:10px;top:calc(10px + env(safe-area-inset-top))}
+.ru{right:12px;bottom:calc(18px + env(safe-area-inset-bottom));width:78px;height:78px}.ru2{right:100px;bottom:calc(18px + env(safe-area-inset-bottom));width:66px;height:66px}
+.fundort{left:10px;right:10px;bottom:calc(112px + env(safe-area-inset-bottom));padding:10px 14px 12px 8px;justify-content:space-between;animation:tafel .24s cubic-bezier(.2,1.3,.4,1)}
+.fundort b{font:400 21px/1.08 Kavoon,serif;display:block}.fundort div{flex:1;min-width:0;padding:0 8px 0 6px}
+/* Minispiel */
+.zeit{position:absolute;left:78px;right:14px;top:calc(16px + env(safe-area-inset-top));height:24px;overflow:hidden}
+.zeit canvas{width:100%;height:24px;display:block}
+.pkt{position:absolute;left:0;right:0;top:calc(40px + env(safe-area-inset-top));text-align:center;font:400 46px/1 Kavoon,serif;color:#fdf8ea;pointer-events:none!important}
+.out,.fly,.pkt,.ansage{text-shadow:0 2px 0 #24222b,2px 0 0 #24222b,-2px 0 0 #24222b,0 -2px 0 #24222b,2px 2px 0 #24222b,-2px 2px 0 #24222b,2px -2px 0 #24222b,-2px -2px 0 #24222b,0 4px 0 #24222b}
+.leben{right:8px;top:calc(48px + env(safe-area-inset-top));padding:3px 9px 4px}
+.ansage{position:absolute;left:0;right:0;top:34%;text-align:center;font:400 44px/1.05 Kavoon,serif;color:#fdf8ea;pointer-events:none!important;animation:ans .9s forwards;padding:0 12px}
+@keyframes ans{0%{transform:scale(.5) rotate(-5deg);opacity:0}18%{transform:scale(1.08) rotate(2deg);opacity:1}30%{transform:none}80%{opacity:1}100%{opacity:0}}
+.fly{position:absolute;font:400 26px/1 Kavoon,serif;color:#fdf8ea;transform:translate(-50%,-50%);animation:fly .95s forwards;white-space:nowrap}.fly.gut{color:#f2c94c}.fly.schl{color:#f09a8c}
+@keyframes fly{from{margin-top:0;opacity:1}70%{opacity:1}to{margin-top:-62px;opacity:0}}
+.pf{width:74px;height:74px;position:relative}.pf canvas{position:absolute;left:0;top:0}
+.pf .an{animation:stempel .34s cubic-bezier(.2,1.4,.4,1) both}@keyframes stempel{from{transform:scale(2.2) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+.knopfreihe{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap}
+#nw{left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:13px 20px;white-space:nowrap;z-index:8;font-size:18px}
+#wisch{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;display:none}
+#start{position:absolute;top:0;bottom:0;left:0;right:0;pointer-events:none}
+#start h1{position:absolute;left:0;right:0;top:calc(7% + env(safe-area-inset-top));text-align:center;font:400 104px/1 Kavoon,serif;color:#fdf8ea}
+#start .go{position:absolute;left:0;right:0;bottom:calc(5% + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:auto}
+#lade{position:absolute;top:0;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;background:#27407f;color:#fdf8ea;font:400 34px Kavoon,serif;text-align:center;padding:30px;z-index:9}
+@media (max-width:350px){.fundort b{font-size:18px}.tafel h2{font-size:27px}.nav{width:52px}}
+@media (max-height:620px){.pkt{font-size:36px}.dinge{height:62px}#start h1{font-size:80px}}
+@media (prefers-reduced-motion:reduce){.need.low canvas,.tafel,.fundort{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"><canvas id="c"></canvas><div id="fly"></div><div id="ui"></div><div id="modal"></div><canvas id="wisch"></canvas><div id="lade">Lucy wacht auf</div></div>
+<script>window.onerror=function(m,s,l){var e=document.getElementById('lade');if(e&&e.parentNode){e.textContent='Das Spiel startet hier nicht. Fehler: '+m;}};</script>
+<script>/*CODE*/</script>
+/*SW*/
+</body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+lucy.html
+pages.html
+build/main.js
+__pycache__/

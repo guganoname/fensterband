@@ -1,0 +1,23 @@
+<script>
+(function () {
+  if (!('serviceWorker' in navigator) || !window.caches) return;
+  var sw = navigator.serviceWorker, own = new URL('sw.js', location.href).href, c0 = sw.controller;
+  /* Im Ordner darüber liegt die Offline-App Fensterband. Deren Service Worker legt beim ersten Aufruf versehentlich
+     diese Seite als seine Startseite ab. Hier wird das wieder richtiggestellt. */
+  if (c0 && c0.scriptURL !== own) {
+    var up = new URL('../index.html', location.href).href;
+    var heal = function (k) {
+      return caches.open(k).then(function (ca) {
+        return ca.match(up).then(function (r) { return r ? r.text() : ''; }).then(function (t) {
+          if (t.indexOf('<title>Lucy') < 0) return null;
+          return ca.delete(up).then(function () { return fetch(up, { cache: 'reload' }); }).then(function (n) { return n.ok ? ca.put(up, n) : null; });
+        });
+      }).catch(function () {});
+    };
+    var run = function () { return caches.keys().then(function (ks) { ks.filter(function (k) { return k.indexOf('fensterband-') === 0; }).forEach(heal); }).catch(function () {}); };
+    setTimeout(run, 1500); setTimeout(run, 5000);
+  }
+  if (location.protocol === 'https:' || location.hostname === 'localhost') addEventListener('load', function () { sw.register('sw.js').catch(function () {}); });
+  if (c0 && c0.scriptURL === own) sw.addEventListener('controllerchange', function () { window.LUCY && LUCY.UI.neueVersion(); });
+})();
+</script>
